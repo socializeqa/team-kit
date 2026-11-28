@@ -1,16 +1,17 @@
 # @socialize/team-kit
 
-The plumbing every [Socialize](https://socialize.qa) project shares — WhatsApp
-Cloud API, Telegram, and the phone and money helpers a Qatari agency needs.
+The plumbing every [Socialize](https://socialize.qa) project shares: WhatsApp
+Cloud, Telegram and the Telegram hub, HQ's questions to an app, the AI
+connection, the client's brain and Google reviews, Google index pings, email
+fates, the hiring brain, countries, visit source, phone, money, the work log
+and cron watching.
 
-Renamed from `@socialize/fleet-kit` on 13 September 2026 (v2.0.0). Nothing
-else changed in that release: the old install address keeps working through
-GitHub's redirect, and the `fleet-changelog` command stays as an alias of
-`team-changelog` until every project has switched.
+One copy of each pipe, so a Graph version bump or a template's parameter order
+is fixed in one place for every project.
 
-Three of our projects had each written the WhatsApp sender separately. That is
-three places to fix a Graph version bump and three chances to get a template's
-parameter order wrong. This is those three, once.
+The package was called `@socialize/fleet-kit` before v2.0.0: the old install
+address still works through GitHub's redirect, and `fleet-changelog` is an
+alias of the `team-changelog` command.
 
 ## Install
 
@@ -20,10 +21,9 @@ pnpm add github:socializeqa/team-kit
 
 `dist/` is committed and compiled with `pnpm compile`. There is deliberately
 no `build`, `prepare` or install script: npm rebuilds any GitHub dependency
-that has one, installing the kit's own dev tools on every consumer's install.
-That broke Elite Touch's CI from 3 Sep 2026, when Vitest 5 shipped and npm 10
-crashed resolving Vitest 4's add-ons. Change `src/`, run `pnpm compile`, and
-commit `dist/` with it.
+that has one, installing the kit's own dev tools on every consumer's install,
+where a new major of one of them can break the consumer's CI. Change `src/`,
+run `pnpm compile`, and commit `dist/` with it (CI refuses a stale `dist/`).
 
 ## Use
 
@@ -220,7 +220,7 @@ Table for 4, tonight at 20:30
 
 ### Living cards (v2.11.0)
 
-A booking used to be a new message for every step. With `follow: "update"`
+Without it, every step of a booking is a new message. With `follow: "update"`
 and the same `about`, HQ rewrites the card it already said in each room:
 the update's `status` replaces the status line and its `timeline_line` is
 added under the facts. A new status means the thing moved on, so the
@@ -390,7 +390,7 @@ export async function POST(request: Request) {
 
 ## Asking a model
 
-Every AI call in every app goes through one door: OpenRouter, strict JSON
+An app with its own OpenRouter key asks with `askForJson`: strict JSON
 against a schema, nothing kept or trained on, and a second model when the
 first fails. The key and the kill switch come from the app.
 
@@ -406,8 +406,8 @@ if (!reply) return; // slow, broken or switched off: carry on without it
 
 A client's app asks **through Socialize** instead, and holds no AI key: HQ
 makes the call on its own account, records what it cost against the client
-and bills it on their statement at cost + 30% (30 September 2026). The key is
-the app's hub key; `purpose` names the statement line. A large PDF goes as a
+and bills it on their statement at cost + 30%. The key is the app's hub key;
+`purpose` names the statement line. A large PDF goes as a
 short-lived signed link, never as base64 (a function takes 4.5 MB).
 
 ```ts
@@ -533,7 +533,7 @@ gives the values that blank a candidate).
 
 ### Interviews, kept in step (v2.15.0)
 
-An interview is a real invitation now, and the candidate is told when it
+An interview is a real invitation, and the candidate is told when it
 changes. `interviewIcs` takes an `organizer` (RFC 5546 asks for one on every
 method) and the candidate as `attendee`: the file is then `METHOD:REQUEST`,
 an invitation their calendar answers; the same `uid` with a higher
@@ -611,16 +611,32 @@ organisation, so since v3.0.0 the kit sends Sentry nothing about crons
 (the `dsn` option is gone; a caller still passing it sets up its
 Healthchecks check and ping key first).
 
+## The work log
+
+Every project keeps its release notes in a file that ships in the same commit
+as the work, and one command files them with HQ and guards the push:
+
+```bash
+node node_modules/@socialize/team-kit/bin/team-changelog.mjs check --base origin/main
+node node_modules/@socialize/team-kit/bin/team-changelog.mjs feed   # after a deploy, with CHANGELOG_TOKEN
+```
+
+`check` refuses a push that changes something a person sees with no new note
+(`[skip changelog]` in the commit message lets it through); `feed` posts the
+notes HQ does not hold yet and never fails a deploy. The file and its export
+come from the project's `package.json`:
+`"teamChangelog": { "path": "src/lib/changelog.ts", "export": "CHANGELOG" }`.
+
 ## What is deliberately not here
 
-The admin UI kits. A restaurant's panel and a decoration company's panel are
-meant to look nothing alike; forcing one design on both would be a rewrite that
-buys nothing. This package is the pipes, not the paint.
+Anything with a look: the admin panel's interface lives in
+[`@socialize/panel-kit`](https://github.com/socializeqa/panel-kit). This
+package is the pipes, not the paint.
 
 ## House rules it encodes
 
 - **Telegram is for us and our clients (owners and staff); WhatsApp is for
-  their guests and customers.** Never the reverse (29 September 2026).
+  their guests and customers.** Never the reverse.
 - **Acceptance is not delivery.** A message id proves Meta took it, not that it
   arrived — confirm on the device or via the delivery webhook.
 - Outside the 24-hour service window, only an **approved template** will send.
