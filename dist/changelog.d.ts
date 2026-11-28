@@ -5,21 +5,15 @@
  * commit as the work it describes. When a deploy reaches the live site,
  * the deploy posts whatever notes HQ does not already hold, and HQ is
  * what the client's portal and the house feed both read. One history,
- * one home.
- *
- * This lived as a 112-line script inside elitetouch until 2026-08-29,
- * where it worked (178 entries) and served exactly one of six projects.
- * It is here so the other five get the same machine rather than five
- * variations of it.
+ * one home, and one machine for every project.
  *
  * Two jobs, and the second is the one that matters:
  *
  *   feed()   posts what is missing. Idempotent, and it NEVER throws —
  *            a note that cannot be filed must not fail a deploy.
  *   audit()  answers "did this change ship without a note?" so CI can
- *            refuse the push. A rule nobody enforces is how eleven of
- *            Georges's requests sat at "Waiting on us" with the work
- *            already live.
+ *            refuse the push. A rule nobody enforces leaves a client's
+ *            requests at "Waiting on us" with the work already live.
  */
 /** One release note, as authored in a project's changelog file. */
 export interface ChangelogEntry {
@@ -67,14 +61,14 @@ export interface FeedResult {
  * Post every note HQ is missing, oldest first so the timeline reads in
  * order.
  *
- * The marker is HQ itself, never git. A gate that diffed the file one
- * commit deep and read only the top entry lost two notes in one hour on
- * 22 Aug 2026: a two-commit push announced one at best, and none at all
- * when the first commit already had a note on top.
+ * The marker is HQ itself, never git. A gate that diffs the file one commit
+ * deep and reads only the top entry loses notes: a two-commit push announces
+ * one at best, and none at all when the first commit already had a note on
+ * top.
  *
- * Selection is a filter, not a stop-at-the-first-known-title scan. The
- * scan version reposts the entire file the moment an already-filed note
- * is edited, because the title it was looking for no longer exists.
+ * Selection is a filter, not a stop-at-the-first-known-title scan: a scan
+ * reposts the entire file the moment an already-filed note is edited,
+ * because the title it was looking for no longer exists.
  */
 export declare function feed(config: FeedConfig): Promise<FeedResult>;
 export interface AuditConfig {

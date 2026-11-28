@@ -1,17 +1,18 @@
 /**
  * AI — the one way a team app talks to a model.
  *
- * Every call goes through OpenRouter, server-side, and asks for JSON against
- * a schema, so a model answering "about 450 riyals" never reaches a number
- * column. Nothing the app sends is kept or trained on: `data_collection:
- * deny` rules out providers that collect, `zdr` those that retain, and
- * `require_parameters` those that cannot honour the schema (they would answer
- * in prose, which reads here as a silent null; a loud refusal is better).
+ * `askForJson` goes through OpenRouter, server-side, and asks for JSON
+ * against a schema, so a model answering "about 450 riyals" never reaches a
+ * number column. Nothing the app sends is kept or trained on:
+ * `data_collection: deny` rules out providers that collect, `zdr` those that
+ * retain, and `require_parameters` those that cannot honour the schema (they
+ * would answer in prose, which reads here as a silent null; a loud refusal is
+ * better). The models are tried in order: the first that gives a clean answer
+ * wins, so one provider failing does not silence the app.
  *
- * The models are tried in order: the first that gives a clean answer wins,
- * which is how Señorritas' hostess kept answering when one provider failed.
- * Built from Socialize's `ai.ts` and Señorritas' `hostess/model.ts`, the two
- * that worked, so no app keeps its own copy again (29 September 2026).
+ * A client's app asks through Socialize HQ instead (`askViaHq`, and Claude on
+ * Anthropic's own API with `askClaudeViaHq`): it holds no AI key, and HQ bills
+ * what each call cost on the client's statement.
  *
  * Config is passed in; the kit reads no environment. Never throws: a model
  * being slow, broken or switched off leaves the caller exactly as it was.
@@ -19,6 +20,7 @@
  * Docs: openrouter.ai/docs/features/structured-outputs,
  *       openrouter.ai/docs/features/provider-routing
  */
+import type { HubConfig } from "./hq.js";
 export interface AiConfig {
     /** The app's OpenRouter key. */
     key: string;
@@ -35,7 +37,7 @@ export interface AiConfig {
         schemaName: string;
     }) => void;
     /** Hears what each answered call cost, as OpenRouter reports it: how HQ
-     *  meters a client's AI to bill it (30 September 2026). */
+     *  meters a client's AI to bill it. */
     onUsage?: (usage: AiUsage) => void | Promise<void>;
 }
 /** One call's bill. OpenRouter puts it on every answer; cost is in its
@@ -54,7 +56,7 @@ export interface AiUsage {
  * OpenRouter keeps the shape of the call the same. Read a model's endpoint
  * list (`/api/v1/models/<id>/endpoints`) for `structured_outputs` and
  * `temperature` before adding one: under zero retention some providers drop
- * out, and a Claude 5 model answered only in prose there (September 2026).
+ * out, and a model left with none that holds a schema answers only in prose.
  */
 export declare const MODELS: {
     /** Reads a paper or sorts a message: cheap and quick. */
@@ -93,12 +95,7 @@ export interface AskJson {
 export declare function aiReady(config: AiConfig): boolean;
 /** One JSON answer from the first model that gives a clean one, or null. */
 export declare function askForJson<T>(config: AiConfig, ask: AskJson): Promise<T | null>;
-export interface HqAiConfig {
-    /** The app's hub key, the one `notify` and `readBrain` use. */
-    key: string;
-    /** HQ's door; the live one unless a test points elsewhere. */
-    url?: string;
-    timeoutMs?: number;
+export interface HqAiConfig extends HubConfig {
     /** Hears a refusal (a spending cap reached, a model not allowed). */
     onError?: (where: string, detail: string) => void;
 }
@@ -106,9 +103,8 @@ export declare const HQ_AI_URL = "https://socialize.qa/api/ai";
 /**
  * The same ask, made by Socialize HQ on its own OpenRouter account: the app
  * holds no AI key, and HQ records what each call cost against the app's
- * client, to bill it on their statement (Damine, 30 September 2026: "use ai
- * from socialize and then add their consumption in the bill"). `purpose`
- * names the line the call is billed under ("CV screening"). HQ answers only
+ * client, to bill it on their statement. `purpose` names the line the call
+ * is billed under ("CV screening"). HQ answers only
  * with the house's models, within the client's monthly cap. Never throws.
  */
 export declare function askViaHq<T>(config: HqAiConfig, ask: AskJson & {

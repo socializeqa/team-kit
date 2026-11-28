@@ -88,14 +88,15 @@ function speaker(input, locale, brand) {
 /** The letter in a language, from its words: the same facts and conditions in each. */
 export function buildLetter(letter, input, locale, brand) {
     const W = patchWords(LETTER_WORDS[locale], brand.words?.[locale]);
+    const zone = brand.timeZone ?? DEFAULT_TIME_ZONE;
     // An interview picked on the calendar is written in the candidate's own words.
-    const picked = letter === "invited" ? momentIn(input.details?.day, input.details?.time, brand.timeZone ?? DEFAULT_TIME_ZONE) : null;
-    const d = picked ? { ...input.details, when: sayMoment(picked, locale, brand.timeZone ?? DEFAULT_TIME_ZONE) } : (input.details ?? {});
+    const picked = letter === "invited" ? momentIn(input.details?.day, input.details?.time, zone) : null;
+    const d = picked ? { ...input.details, when: sayMoment(picked, locale, zone) } : (input.details ?? {});
     const id = brand.idDocument?.[locale]?.trim();
     const say = speaker(input, locale, brand);
     // The story is read in English: its line names the role and the moment in English.
     const role = input.roleEn?.trim() || input.role.trim();
-    const whenEn = picked ? sayMoment(picked, "en", brand.timeZone ?? DEFAULT_TIME_ZONE) : d.when?.trim();
+    const whenEn = picked ? sayMoment(picked, "en", zone) : d.when?.trim();
     const tongue = locale === "en" ? "" : ` (${LANGUAGE_NAMES[locale]})`;
     let w;
     switch (letter) {

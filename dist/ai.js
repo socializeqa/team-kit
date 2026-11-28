@@ -1,17 +1,18 @@
 /**
  * AI — the one way a team app talks to a model.
  *
- * Every call goes through OpenRouter, server-side, and asks for JSON against
- * a schema, so a model answering "about 450 riyals" never reaches a number
- * column. Nothing the app sends is kept or trained on: `data_collection:
- * deny` rules out providers that collect, `zdr` those that retain, and
- * `require_parameters` those that cannot honour the schema (they would answer
- * in prose, which reads here as a silent null; a loud refusal is better).
+ * `askForJson` goes through OpenRouter, server-side, and asks for JSON
+ * against a schema, so a model answering "about 450 riyals" never reaches a
+ * number column. Nothing the app sends is kept or trained on:
+ * `data_collection: deny` rules out providers that collect, `zdr` those that
+ * retain, and `require_parameters` those that cannot honour the schema (they
+ * would answer in prose, which reads here as a silent null; a loud refusal is
+ * better). The models are tried in order: the first that gives a clean answer
+ * wins, so one provider failing does not silence the app.
  *
- * The models are tried in order: the first that gives a clean answer wins,
- * which is how Señorritas' hostess kept answering when one provider failed.
- * Built from Socialize's `ai.ts` and Señorritas' `hostess/model.ts`, the two
- * that worked, so no app keeps its own copy again (29 September 2026).
+ * A client's app asks through Socialize HQ instead (`askViaHq`, and Claude on
+ * Anthropic's own API with `askClaudeViaHq`): it holds no AI key, and HQ bills
+ * what each call cost on the client's statement.
  *
  * Config is passed in; the kit reads no environment. Never throws: a model
  * being slow, broken or switched off leaves the caller exactly as it was.
@@ -19,12 +20,13 @@
  * Docs: openrouter.ai/docs/features/structured-outputs,
  *       openrouter.ai/docs/features/provider-routing
  */
+import { errorText } from "./error-text.js";
 /**
  * The house's three writers. Swapping one is a one-line change here, and
  * OpenRouter keeps the shape of the call the same. Read a model's endpoint
  * list (`/api/v1/models/<id>/endpoints`) for `structured_outputs` and
  * `temperature` before adding one: under zero retention some providers drop
- * out, and a Claude 5 model answered only in prose there (September 2026).
+ * out, and a model left with none that holds a schema answers only in prose.
  */
 export const MODELS = {
     /** Reads a paper or sorts a message: cheap and quick. */
@@ -118,12 +120,12 @@ async function once(config, model, ask) {
         }
         catch (error) {
             // A meter that fails must not cost the caller its answer.
-            config.onError?.("ai usage", error instanceof Error ? error.message : String(error), context);
+            config.onError?.("ai usage", errorText(error), context);
         }
         return answer;
     }
     catch (error) {
-        config.onError?.(`ai ${model}`, error instanceof Error ? error.message : String(error), context);
+        config.onError?.(`ai ${model}`, errorText(error), context);
         return null;
     }
 }
@@ -131,9 +133,8 @@ export const HQ_AI_URL = "https://socialize.qa/api/ai";
 /**
  * The same ask, made by Socialize HQ on its own OpenRouter account: the app
  * holds no AI key, and HQ records what each call cost against the app's
- * client, to bill it on their statement (Damine, 30 September 2026: "use ai
- * from socialize and then add their consumption in the bill"). `purpose`
- * names the line the call is billed under ("CV screening"). HQ answers only
+ * client, to bill it on their statement. `purpose` names the line the call
+ * is billed under ("CV screening"). HQ answers only
  * with the house's models, within the client's monthly cap. Never throws.
  */
 export async function askViaHq(config, ask) {
@@ -154,11 +155,11 @@ export async function askViaHq(config, ask) {
         return body.answer ?? null;
     }
     catch (error) {
-        config.onError?.("ai via hq", error instanceof Error ? error.message : String(error));
+        config.onError?.("ai via hq", errorText(error));
         return null;
     }
 }
-// ── Claude, through Socialize ───────────────────────────────────────────
+// ── Claude, through Socialize ──────────────────────────────────────────────
 /**
  * The house's Claude models on Anthropic's own API. HQ holds the key, meters
  * each call against the app's client and bills it on their statement, as the
@@ -203,7 +204,7 @@ export async function askClaudeViaHq(config, ask) {
     }
     catch (error) {
         const name = error instanceof Error ? error.name : "";
-        const detail = error instanceof Error ? error.message : String(error);
+        const detail = errorText(error);
         config.onError?.("claude via hq", detail);
         return { ok: false, error: detail, status: null, timedOut: name === "TimeoutError" || name === "AbortError" };
     }

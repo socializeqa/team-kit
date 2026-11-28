@@ -8,13 +8,8 @@
  * looks, from the panel, exactly like one the candidate ignored. Config is
  * passed in; nothing here throws.
  */
-export interface MailConfig {
-    /** The app's key from HQ, the one `notify` uses. */
-    key: string;
-    /** HQ's door; the live one unless a test points elsewhere. */
-    url?: string;
-    timeoutMs?: number;
-}
+import { type HubConfig } from "./hq.js";
+export type MailConfig = HubConfig;
 /** At most this many ids in one ask. */
 export declare const MAX_IDS = 100;
 /** Resend's events, as HQ keeps them, without the `email.` in front. */

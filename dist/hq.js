@@ -1,3 +1,4 @@
+import { errorText } from "./error-text.js";
 /**
  * One call to an HQ door with the app's hub key. Never throws: a refusal, a
  * page that is not JSON or a lost line comes back as `ok: false` with HQ's
@@ -20,6 +21,6 @@ export async function callHq(url, key, init, timeoutMs) {
         return body;
     }
     catch (error) {
-        return { ok: false, error: error instanceof Error ? error.message : String(error) };
+        return { ok: false, error: errorText(error) };
     }
 }

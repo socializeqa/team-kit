@@ -1,11 +1,11 @@
 /**
  * WhatsApp Cloud API — Meta's pipes, the project's identity.
  *
- * Three projects had written this separately, which is three places to fix
- * a Graph version bump and three chances to get a template's parameter
- * order wrong. Configuration is passed in rather than read from the
- * environment, because Señorritas resolves credentials per branch at
- * request time and only the caller knows which line is speaking.
+ * One sender for every app, so a Graph version bump or a template's
+ * parameter order is fixed in one place. Configuration is passed in rather
+ * than read from the environment, because an app with several branches
+ * resolves credentials per branch at request time and only the caller knows
+ * which line is speaking.
  *
  * Nothing here throws. A message that fails to send must never take down
  * the work that asked for it — every call answers with a result the caller

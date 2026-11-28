@@ -1,10 +1,6 @@
 /**
- * Phone numbers, for a team that works in Qatar and messages the world.
- *
- * Three projects each kept their own country list — one generated, one
- * hand-typed, one a third shape — and all three needed the same two
- * answers: what does this number look like written down, and what digits
- * do I hand an API. That is all this is.
+ * Phone numbers, for a team that works in Qatar and messages the world: what
+ * a number looks like written down, and what digits an API is handed.
  */
 /**
  * The countries the team actually reaches — the Gulf, the Levant, the

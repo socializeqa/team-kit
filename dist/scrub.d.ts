@@ -10,10 +10,9 @@
  * that quotes the fetch it made. So every string in the event is walked,
  * not a chosen few, and a field the SDK adds tomorrow is covered today.
  *
- * Built from Socialize's scrubber (2 and 19 September 2026, and the fix of
- * 23 September), so each app keeps only its own list of keyed addresses
- * (29 September 2026). Wire it into every `Sentry.init`, client, server and
- * edge, as `beforeSend` and `beforeSendTransaction`.
+ * One scrubber for every app, so each keeps only its own list of keyed
+ * addresses. Wire it into every `Sentry.init`, client, server and edge, as
+ * `beforeSend` and `beforeSendTransaction`.
  */
 export interface ScrubRules {
     /** Paths whose next segment is a key: "/d/", "/portal/", "/track/". */

@@ -10,6 +10,7 @@
  */
 
 import { LOCALES, type Locale, type OtherLocale } from "./locale.js";
+import { slugify } from "./slug.js";
 
 /** How many screening questions an opening asks: one number for the editor, the save and the form. */
 export const MAX_QUESTIONS = 10;
@@ -53,15 +54,7 @@ export function openingChip(status: string): { value: string; tone: "good" | "qu
  * with no Latin letters (Arabic only) gets the fallback.
  */
 export function slugFrom(title: string, fallback = "role"): string {
-  return (
-    title
-      .normalize("NFKD")
-      .replace(/[̀-ͯ]/g, "")
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, "-")
-      .replace(/^-+|-+$/g, "")
-      .slice(0, 60) || fallback
-  );
+  return slugify(title, 60) || fallback;
 }
 
 /** A role in a language beyond English and Arabic, as the opening keeps it. */

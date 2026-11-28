@@ -9,15 +9,9 @@
  * passed in; nothing here throws.
  */
 
-import { callHq } from "./hq.js";
+import { callHq, type HubConfig } from "./hq.js";
 
-export interface MailConfig {
-  /** The app's key from HQ, the one `notify` uses. */
-  key: string;
-  /** HQ's door; the live one unless a test points elsewhere. */
-  url?: string;
-  timeoutMs?: number;
-}
+export type MailConfig = HubConfig;
 
 /** At most this many ids in one ask. */
 export const MAX_IDS = 100;

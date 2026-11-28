@@ -4,18 +4,13 @@
  * It is kept once, in HQ's Brain room, and every writer that speaks for the
  * client reads it from there: the AI hostess, the review replies, the bots.
  * One brain per client, never shared: the app's key opens its own client's
- * brain and no other (Damine, 29 September 2026: "unified brain").
+ * brain and no other.
  *
  * The same key as `notify`. Config is passed in; never throws: a brain that
  * cannot be read leaves the app on what it knew, and says so in `error`.
  */
-export interface BrainConfig {
-    /** The app's key from HQ, the one `notify` uses. */
-    key: string;
-    /** HQ's door; the live one unless a test points elsewhere. */
-    url?: string;
-    timeoutMs?: number;
-}
+import { type HubConfig } from "./hq.js";
+export type BrainConfig = HubConfig;
 export interface BrainLine {
     kind: "rule" | "fact" | "voice" | "never" | "staff" | "answer";
     body: string;

@@ -116,9 +116,8 @@ describe("feed — filing the notes", () => {
     vi.unstubAllGlobals();
   });
 
-  // The scan-until-a-known-title version reposted the whole file whenever
-  // an already-filed note was edited, because the title it was looking
-  // for no longer existed.
+  // A scan to the first known title would repost the whole file whenever an
+  // already-filed note is edited, because the title it looks for is gone.
   it("does not repost the file when a filed note has been retitled", async () => {
     const posts: string[] = [];
     const fetchMock = vi.fn(async (_url: string, init?: RequestInit) => {

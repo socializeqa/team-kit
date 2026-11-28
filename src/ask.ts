@@ -63,7 +63,7 @@ export function verifyAsk(
   return ask as Ask;
 }
 
-// ---- The questions HQ asks --------------------------------------------------
+// ── The questions HQ asks ──────────────────────────────────────────────────
 
 /**
  * "report.bookings", payload `{ month: "2026-09" }`: the bookings made in

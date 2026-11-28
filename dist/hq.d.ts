@@ -1,3 +1,12 @@
+/** How an app reaches one of HQ's doors: its hub key, and the door when a test points elsewhere. */
+export interface HubConfig {
+    /** The app's key from HQ (Settings → Telegram → Projects), the same for every door. */
+    key: string;
+    /** HQ's door; the live one unless a test points elsewhere. */
+    url?: string;
+    /** How long to wait for HQ, in milliseconds. */
+    timeoutMs?: number;
+}
 /**
  * One call to an HQ door with the app's hub key. Never throws: a refusal, a
  * page that is not JSON or a lost line comes back as `ok: false` with HQ's
@@ -6,4 +15,4 @@
 export declare function callHq<T extends {
     ok: boolean;
     error?: string;
-}>(url: string, key: string, init: RequestInit, timeoutMs: number): Promise<T>;
+}>(url: string | URL, key: string, init: RequestInit, timeoutMs: number): Promise<T>;

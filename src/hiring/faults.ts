@@ -1,9 +1,9 @@
 /**
  * Why a careers door (the upload, the CV read, the application) says no, as a
  * code the form words in the reader's own language. The server never sends a
- * sentence: a door that answered in English answered every page in English,
- * and a thrown fetch once showed "Failed to fetch" to an applicant. One list,
- * read by the doors and the form, so they never drift apart.
+ * sentence: a door that answers in English answers every page in English,
+ * and a thrown fetch would show the browser's own "Failed to fetch". One
+ * list, read by the doors and the form, so they never drift apart.
  */
 
 import { pluralOf, fill, type Locale } from "./locale.js";

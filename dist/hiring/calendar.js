@@ -86,6 +86,13 @@ const quoted = (name) => `"${(name ?? "").replace(/["\u0000-\u001f\u007f]/g, "")
 // An address is a mailto: URI, never escaped like text; anything that is not an address is left out.
 const mailto = (party) => (party && /^[^\s@<>"]+@[^\s@<>"]+$/.test(party.email.trim()) ? `mailto:${party.email.trim()}` : null);
 const party = (key, who, extra = "") => `${key}${who.name?.trim() ? `;CN=${quoted(who.name)}` : ""}${extra}:${mailto(who)}`;
+/** The organizer and the candidate a file may name: only those with a real address. */
+function reachable(event) {
+    return {
+        organizer: event.organizer && mailto(event.organizer) ? event.organizer : undefined,
+        attendee: event.attendee && mailto(event.attendee) ? event.attendee : undefined,
+    };
+}
 /**
  * The interview as a calendar file, in UTC with CRLF lines; null when
  * `startsAt` is not a moment. With an organizer and the candidate it is an
@@ -97,8 +104,7 @@ export function interviewIcs(event) {
     if (Number.isNaN(start.getTime()))
         return null;
     const end = new Date(start.getTime() + (event.minutes ?? 45) * 60_000);
-    const organizer = event.organizer && mailto(event.organizer) ? event.organizer : undefined;
-    const attendee = event.attendee && mailto(event.attendee) ? event.attendee : undefined;
+    const { organizer, attendee } = reachable(event);
     const method = icsMethod({ organizer, attendee, cancelled: event.cancelled });
     const sequence = Math.max(0, Math.floor(event.sequence ?? 0));
     const lines = [
@@ -136,8 +142,8 @@ export function interviewAttachment(event) {
     const file = interviewIcs(event);
     if (!file)
         return null;
-    const method = icsMethod({ organizer: event.organizer && mailto(event.organizer) ? event.organizer : undefined, attendee: event.attendee && mailto(event.attendee) ? event.attendee : undefined, cancelled: event.cancelled });
-    const bytes = new TextEncoder().encode(file);
+    const method = icsMethod({ ...reachable(event), cancelled: event.cancelled });
+    const bytes = encoder.encode(file);
     let binary = "";
     for (const byte of bytes)
         binary += String.fromCharCode(byte);

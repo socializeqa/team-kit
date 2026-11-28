@@ -9,6 +9,7 @@
  * all is simply an English and Arabic role.
  */
 import { LOCALES } from "./locale.js";
+import { slugify } from "./slug.js";
 /** How many screening questions an opening asks: one number for the editor, the save and the form. */
 export const MAX_QUESTIONS = 10;
 export const EMPLOYMENT_TYPES = [
@@ -38,13 +39,7 @@ export function openingChip(status) {
  * with no Latin letters (Arabic only) gets the fallback.
  */
 export function slugFrom(title, fallback = "role") {
-    return (title
-        .normalize("NFKD")
-        .replace(/[̀-ͯ]/g, "")
-        .toLowerCase()
-        .replace(/[^a-z0-9]+/g, "-")
-        .replace(/^-+|-+$/g, "")
-        .slice(0, 60) || fallback);
+    return slugify(title, 60) || fallback;
 }
 /** The opening's words in another language, or null for English, Arabic, or one it is not written in. */
 export function wordsIn(translations, locale) {

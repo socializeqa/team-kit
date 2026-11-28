@@ -10,10 +10,9 @@
  * that quotes the fetch it made. So every string in the event is walked,
  * not a chosen few, and a field the SDK adds tomorrow is covered today.
  *
- * Built from Socialize's scrubber (2 and 19 September 2026, and the fix of
- * 23 September), so each app keeps only its own list of keyed addresses
- * (29 September 2026). Wire it into every `Sentry.init`, client, server and
- * edge, as `beforeSend` and `beforeSendTransaction`.
+ * One scrubber for every app, so each keeps only its own list of keyed
+ * addresses. Wire it into every `Sentry.init`, client, server and edge, as
+ * `beforeSend` and `beforeSendTransaction`.
  */
 const escape = (text) => text.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&");
 // Longest first, so "/d/plan/" wins over "/d/".
@@ -33,9 +32,8 @@ export function hideKeys(rules, text) {
  * Only the event's own data is walked: arrays and plain objects, the shapes
  * the SDK serialises. An event also carries the SDK's working objects (a
  * promise buffer with a getter-only `$`, a browser Location), and writing
- * back into those threw on Socialize (about 750 events by 23 September 2026),
- * making the scrubber the error and losing the event it held. A value is
- * written back only when hiding changed it.
+ * back into those throws, making the scrubber the error and losing the event
+ * it held. A value is written back only when hiding changed it.
  */
 function isPlain(value) {
     const proto = Object.getPrototypeOf(value);

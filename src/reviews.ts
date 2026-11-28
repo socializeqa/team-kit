@@ -3,8 +3,7 @@
  * Metricool every half hour, a reply drafted from the client's brain, and
  * posted by a person's press. HQ does all of that once; a client's own panel
  * is one more pair of hands on the same reviews, so a reply saved in the
- * client's panel reads the same in HQ's Reviews room (Damine, 30 September
- * 2026: "using our unified brain and unified components").
+ * client's panel reads the same in HQ's Reviews room.
  *
  * The same key as `notify` and `brain`: an app reaches its own client's
  * reviews and no other's. Every press names the person who made it; HQ's
@@ -12,15 +11,9 @@
  * is passed in; nothing here throws.
  */
 
-import { callHq } from "./hq.js";
+import { callHq, type HubConfig } from "./hq.js";
 
-export interface ReviewsConfig {
-  /** The app's key from HQ, the one `notify` uses. */
-  key: string;
-  /** HQ's door; the live one unless a test points elsewhere. */
-  url?: string;
-  timeoutMs?: number;
-}
+export type ReviewsConfig = HubConfig;
 
 export const REVIEW_STATUSES = ["new", "draft", "approved", "posted", "skipped", "answered"] as const;
 export type ReviewStatus = (typeof REVIEW_STATUSES)[number];
@@ -112,7 +105,7 @@ export async function pressReview(config: ReviewsConfig, press: ReviewPress): Pr
   return call<PressResult>(config, { method: "POST", body: JSON.stringify(press) });
 }
 
-// ---- Reading them --------------------------------------------------------------
+// ── Reading them ───────────────────────────────────────────────────────────
 
 /** Still waiting for an answer from us. */
 export function isOpen(review: Pick<ClientReview, "status">): boolean {

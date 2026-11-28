@@ -10,13 +10,8 @@
  * So: an opening that opens, changes or closes, in each language it has, and
  * never a sweep of the site. Config is passed in; nothing here throws.
  */
-export interface SearchConfig {
-    /** The app's key from HQ, the one `notify` uses. */
-    key: string;
-    /** HQ's door; the live one unless a test points elsewhere. */
-    url?: string;
-    timeoutMs?: number;
-}
+import { type HubConfig } from "./hq.js";
+export type SearchConfig = HubConfig;
 /** At most this many addresses in one ask: one opening in every language, twice over. */
 export declare const MAX_URLS = 12;
 export interface PingAsk {

@@ -11,15 +11,9 @@
  * never a sweep of the site. Config is passed in; nothing here throws.
  */
 
-import { callHq } from "./hq.js";
+import { callHq, type HubConfig } from "./hq.js";
 
-export interface SearchConfig {
-  /** The app's key from HQ, the one `notify` uses. */
-  key: string;
-  /** HQ's door; the live one unless a test points elsewhere. */
-  url?: string;
-  timeoutMs?: number;
-}
+export type SearchConfig = HubConfig;
 
 /** At most this many addresses in one ask: one opening in every language, twice over. */
 export const MAX_URLS = 12;

@@ -7,10 +7,10 @@
  */
 /** Two decimal places, no floating-point tail. */
 export declare function round2(amount: number): number;
-/** "QAR 1,250.00" — what a paper prints. */
-export declare function formatQAR(amount: number): string;
 /** "1,250.00" — for a column that already says which currency it is. */
 export declare function formatAmount(amount: number): string;
+/** "QAR 1,250.00" — what a paper prints. */
+export declare function formatQAR(amount: number): string;
 /**
  * The amount in words, the way a receipt says it out loud:
  * "Qatari Riyals One Thousand Two Hundred Fifty Only" for 1250.

@@ -8,6 +8,8 @@
  * folder ("hiring" gives hiring/drafts/… and hiring/2026/…).
  */
 
+import { slugify } from "./slug.js";
+
 export type HiringPapers = {
   /** The most a CV or a portfolio may weigh: 8 MB (set the bucket to refuse more too). */
   MAX_BYTES: number;
@@ -30,16 +32,7 @@ export function hiringPapers({ prefix = "" }: { prefix?: string } = {}): HiringP
     MAX_BYTES: 8 * 1024 * 1024,
     isDraft: (path) => draft.test(path),
     draftPath: (id = globalThis.crypto.randomUUID()) => `${folder}drafts/${id}.pdf`,
-    homePath: (name, kind, id, year = new Date().getUTCFullYear()) => {
-      const who =
-        name
-          .normalize("NFKD")
-          .replace(/[̀-ͯ]/g, "")
-          .toLowerCase()
-          .replace(/[^a-z0-9]+/g, "-")
-          .replace(/^-+|-+$/g, "")
-          .slice(0, 50) || "candidate";
-      return `${folder}${year}/${who}-${kind}-${id.slice(0, 8)}.pdf`;
-    },
+    homePath: (name, kind, id, year = new Date().getUTCFullYear()) =>
+      `${folder}${year}/${slugify(name, 50) || "candidate"}-${kind}-${id.slice(0, 8)}.pdf`,
   };
 }

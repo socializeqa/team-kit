@@ -2,9 +2,9 @@
  * Telegram — the voice of the people who run a business.
  *
  * The rule that keeps the team sane: Telegram carries messages to the
- * people who run the business (our team, and since 29 September 2026 our
- * clients' owners and staff too), WhatsApp carries messages to their guests
- * and customers. Never the reverse. A guest who receives a Telegram notice
+ * people who run the business (our team, and our clients' owners and
+ * staff), WhatsApp carries messages to their guests and customers. Never
+ * the reverse. A guest who receives a Telegram notice
  * is confused; a staff notice on WhatsApp costs a template and risks the line.
  * An app tells HQ through `notify` rather than holding a bot of its own.
  *
@@ -46,7 +46,7 @@ export interface Post {
     emoji?: string;
 }
 /**
- * The one design HQ lays every Telegram card out in (v2.11.0): the emoji and
+ * The one design HQ lays every Telegram card out in: the emoji and
  * the title in bold, the summary in italics, then a fact a line ("emoji, two
  * spaces, the value", a label in bold before it), then the closing note in
  * italics. HQ's own renderer adds the status, the folded part and the tags;

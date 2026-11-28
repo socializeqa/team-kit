@@ -39,7 +39,7 @@ export function verifyAsk(rawBody, headers, secret, { maxAgeSeconds = 300 } = {}
     }
     return ask;
 }
-// ---- The questions HQ asks --------------------------------------------------
+// ── The questions HQ asks ──────────────────────────────────────────────────
 /**
  * "report.bookings", payload `{ month: "2026-09" }`: the bookings made in
  * that month and the month before, as `{ rows: BookingRow[] }`. The month

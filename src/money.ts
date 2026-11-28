@@ -11,20 +11,17 @@ export function round2(amount: number): number {
   return Math.round((amount + Number.EPSILON) * 100) / 100;
 }
 
-/** "QAR 1,250.00" — what a paper prints. */
-export function formatQAR(amount: number): string {
-  return `QAR ${round2(amount).toLocaleString("en-US", {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  })}`;
-}
-
 /** "1,250.00" — for a column that already says which currency it is. */
 export function formatAmount(amount: number): string {
   return round2(amount).toLocaleString("en-US", {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   });
+}
+
+/** "QAR 1,250.00" — what a paper prints. */
+export function formatQAR(amount: number): string {
+  return `QAR ${formatAmount(amount)}`;
 }
 
 const ONES = [
