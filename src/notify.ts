@@ -79,6 +79,13 @@ export interface NotifyEvent {
    * unscoped.
    */
   scope?: string;
+  /**
+   * With a `scope`, said in that branch's group alone (v2.18.0): for a
+   * branch's own roll-up when management gets a card of its own for all
+   * branches, so it never reads the same news twice. A branch with no group
+   * of its own is heard in management's, as before. Ignored without a scope.
+   */
+  branch_only?: boolean;
   /** Bolded first line, after the emoji. */
   title: string;
   /** One line in italics under it: what it is, in a sentence. */

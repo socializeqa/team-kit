@@ -114,6 +114,11 @@ project's branches); the app names the branch an event belongs to with
   that branch, else that branch's group for all) and so does management (its
   stream's group, else its group for all). Buttons go up in the branch's
   group only; management's copy says where they are.
+- **With a `scope` and `branch_only: true`** (v2.18.0): the branch's group
+  alone. For a branch's own roll-up when management gets one card for all
+  branches (a noon summary per branch, and one for management), so
+  management never reads the same news twice. A branch with no group yet is
+  heard in management's, as before.
 - **Without one**: management alone hears it, buttons and all. Use this for
   news that belongs to no branch (a broadcast finished, what's new in the
   app).
@@ -140,10 +145,12 @@ await notify(hub, {
   ],
 });
 
-// One digest per branch, each to its own branch (and management).
+// One digest per branch, each to its own branch's group only...
 for (const branch of branches) {
-  await notify(hub, { to: "client", key: "digest.daily", scope: branch.slug, title: `${branch.name} today`, tier: "silent" });
+  await notify(hub, { to: "client", key: "digest.daily", scope: branch.slug, branch_only: true, title: `${branch.name} today`, tier: "silent" });
 }
+// ...and one for management with every branch on it.
+await notify(hub, { to: "client", key: "digest.management", title: "Both branches today", tier: "silent" });
 
 // No branch: management only.
 await notify(hub, { to: "client", key: "broadcast.finished", title: "The October offer reached 1,240 guests" });
