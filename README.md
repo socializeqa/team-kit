@@ -605,9 +605,11 @@ return watched(
 (`/fail` on a throw or a 5xx) with one run id on both, so a job that never
 starts, never finishes or fails raises an alert on the check. The check
 itself — its cron schedule and grace — is created once through the
-Healthchecks API; the slug here names it. Passing `dsn` as well reports to
-Sentry Crons too; the team stopped relying on it in September 2026 because
-Sentry's free plan keeps one cron monitor switched on per organisation.
+Healthchecks API; the slug here names it. Healthchecks is the only cron
+watcher: Sentry's free plan keeps one cron monitor switched on per
+organisation, so since v3.0.0 the kit sends Sentry nothing about crons
+(the `dsn` option is gone; a caller still passing it sets up its
+Healthchecks check and ping key first).
 
 ## What is deliberately not here
 

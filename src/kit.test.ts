@@ -175,70 +175,7 @@ describe("whatsapp", () => {
   });
 });
 
-describe("sentry crons", () => {
-  const DSN = "https://abc123@o4511850408181760.ingest.us.sentry.io/4511852075810816";
-  const calls: { url: string; body: unknown }[] = [];
-  const stub = () => {
-    calls.length = 0;
-    globalThis.fetch = (async (url: string, init: { body?: string }) => {
-      calls.push({ url, body: init.body ? JSON.parse(init.body) : null });
-      return new Response(null, { status: 202 });
-    }) as unknown as typeof fetch;
-  };
-
-  it("builds the check-in url from the DSN", async () => {
-    stub();
-    await jobFinished({ dsn: DSN }, "nightly-sweep", true);
-    expect(calls[0].url).toBe(
-      "https://o4511850408181760.ingest.us.sentry.io/api/4511852075810816/cron/nightly-sweep/abc123/",
-    );
-  });
-
-  it("says nothing at all when the DSN is missing or malformed", async () => {
-    stub();
-    await jobFinished({ dsn: "" }, "nightly-sweep", true);
-    await jobFinished({ dsn: "not-a-dsn" }, "nightly-sweep", true);
-    expect(calls).toHaveLength(0);
-  });
-
-  // The close must land on the SAME check-in whatever order the two
-  // requests arrive in — slug-only correlation raced, filed the ok as a
-  // second check-in, and the open one aged into "Cron failure" (Damine
-  // auto-statements, five nights in Aug 2026).
-  it("threads one minted check_in_id through both ends of a watched run", async () => {
-    stub();
-    await watched({ dsn: DSN }, "sweep", "0 5 * * *", async () => new Response(null, { status: 200 }));
-    const [open, close] = calls.map((c) => c.body as { check_in_id?: string; status: string });
-    expect(open.status).toBe("in_progress");
-    expect(close.status).toBe("ok");
-    expect(open.check_in_id).toMatch(/^[0-9a-f-]{36}$/);
-    expect(close.check_in_id).toBe(open.check_in_id);
-  });
-
-  // A 500 is how the sweeps report a bad night; they do not throw.
-  it("counts a 5xx as a failed run, not a healthy one", async () => {
-    stub();
-    await watched({ dsn: DSN }, "sweep", "0 5 * * *", async () => new Response(null, { status: 500 }));
-    expect((calls[1].body as { status: string }).status).toBe("error");
-  });
-
-  it("reports a throw as failed and still rethrows it", async () => {
-    stub();
-    await expect(
-      watched({ dsn: DSN }, "sweep", "0 5 * * *", async () => {
-        throw new Error("database is gone");
-      }),
-    ).rejects.toThrow("database is gone");
-    expect((calls[1].body as { status: string }).status).toBe("error");
-  });
-
-  it("hands Sentry the schedule so a run that never happens is noticed", async () => {
-    stub();
-    await watched({ dsn: DSN }, "sweep", "55 8,15 * * *", async () => new Response(null, { status: 200 }));
-    const config = (calls[0].body as { monitor_config: { schedule: { value: string } } }).monitor_config;
-    expect(config.schedule.value).toBe("55 8,15 * * *");
-  });
-
+describe("cron import paths", () => {
   it("still answers at the v2.0 import path", () => {
     expect(sentryAlias.watched).toBe(watched);
   });
@@ -286,16 +223,10 @@ describe("healthchecks crons", () => {
     expect(calls).toHaveLength(0);
   });
 
-  it("reports to both watchers when both are given", async () => {
+  it("still reports a finish that has no run id", async () => {
     stub();
-    await watched(
-      { dsn: "https://abc123@o1.ingest.us.sentry.io/42", ...hc },
-      "sweep",
-      "0 5 * * *",
-      async () => new Response(null, { status: 200 }),
-    );
-    expect(calls.filter((u) => u.includes("hc-ping.com"))).toHaveLength(2);
-    expect(calls.filter((u) => u.includes("sentry.io"))).toHaveLength(2);
+    await jobFinished(hc, "sweep", false);
+    expect(calls).toEqual(["https://hc-ping.com/pk_123/sweep/fail"]);
   });
 
   it("never fails the job when the watcher is down", async () => {
