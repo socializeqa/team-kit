@@ -43,6 +43,8 @@ export * as hiring from "./hiring.js";
 export * as countries from "./countries.js";
 /** Where a visitor came from, kept for the office and said in words. */
 export * as source from "./source.js";
+/** Tap card payments: a hosted checkout, a saved card charged monthly, refunds, the webhook check (server only). */
+export * as tap from "./tap.js";
 
 export type { WhatsAppConfig, SendResult, TemplateMessage } from "./whatsapp.js";
 export type { TelegramConfig, Post, TelegramResult } from "./telegram.js";
@@ -69,3 +71,4 @@ export type { ReviewsConfig, ClientReview, ReviewPlace, ReviewsResult, ReviewPre
 export type { ScrubRules } from "./scrub.js";
 export type { SearchConfig, PingAsk, PingResult, Pinged } from "./search.js";
 export type { MailConfig, MailEvent, MailFate, Fate, FatesResult } from "./mail.js";
+export type { TapConfig, TapCharge, TapRefund, TapResult, TapPost, SavedCard, Payer, Reference } from "./tap.js";

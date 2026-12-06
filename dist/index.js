@@ -41,3 +41,5 @@ export * as hiring from "./hiring.js";
 export * as countries from "./countries.js";
 /** Where a visitor came from, kept for the office and said in words. */
 export * as source from "./source.js";
+/** Tap card payments: a hosted checkout, a saved card charged monthly, refunds, the webhook check (server only). */
+export * as tap from "./tap.js";
