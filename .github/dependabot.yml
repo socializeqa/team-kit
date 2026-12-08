@@ -21,6 +21,7 @@ updates:
       - dependency-name: "@socialize/*"
       - dependency-name: "next"
       - dependency-name: "eslint-config-next"
+      - dependency-name: "@next/*"
       - dependency-name: "react"
       - dependency-name: "react-dom"
       - dependency-name: "typescript"
