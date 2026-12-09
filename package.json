@@ -4,7 +4,7 @@
   "description": "The plumbing every Socialize project shares: WhatsApp Cloud, Telegram, the Telegram hub and HQ's questions to an app, the AI connection, the client brain, the client's Google reviews, Google index pings, email fates, the hiring brain, countries, visit source, phone, money, cron watching and Tap card payments.",
   "license": "MIT",
   "type": "module",
-  "packageManager": "pnpm@11.20.0",
+  "packageManager": "pnpm@12.28.0",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "exports": {
