@@ -46,7 +46,7 @@ The kit is a public GitHub repository, so any machine installs it with no
 login. An app pins a tag in its own `package.json`:
 
 ```json
-"@socialize/team-kit": "github:socializeqa/team-kit#v3.1.0"
+"@socialize/team-kit": "github:socializeqa/team-kit#v3.1.1"
 ```
 
 Add it with `pnpm add github:socializeqa/team-kit#vX.Y.Z` (every app except

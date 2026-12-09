@@ -1,6 +1,6 @@
 {
   "name": "@socialize/team-kit",
-  "version": "3.1.0",
+  "version": "3.1.1",
   "description": "The plumbing every Socialize project shares: WhatsApp Cloud, Telegram, the Telegram hub and HQ's questions to an app, the AI connection, the client brain, the client's Google reviews, Google index pings, email fates, the hiring brain, countries, visit source, phone, money, cron watching and Tap card payments.",
   "license": "MIT",
   "type": "module",
