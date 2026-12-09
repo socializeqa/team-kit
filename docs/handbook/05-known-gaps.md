@@ -30,8 +30,8 @@ Chapter 01 names the habits; these are the places that do not keep them.
   `ask.timeoutMs` to HQ in the body, so `readCvFill` and `screenCandidate`,
   which set 30 s and 60 s on the ask, can wait longer than that locally. Open
   question: does HQ's `/api/ai` use the `timeoutMs` it is sent?
-- **Two ways to call HQ.** `reviews`, `search` and `mail` go through `callHq`
-  (`src/hq.ts`); `notify`, `brain`, `ai` and `changelog` make their own
+- **Two ways to call HQ.** `notify`, `brain`, `reviews`, `search` and `mail` go
+  through `callHq` (`src/hq.ts`); `ai` and `changelog` make their own
   `fetch` with matching wording. They agree today and can drift.
 - **`whatsapp` pins a Graph version** in a constant (`DEFAULT_GRAPH_VERSION`)
   while its comment says "newest by default". Open question: whether that

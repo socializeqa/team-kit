@@ -45,9 +45,10 @@ Every config also takes a `url` override (a test points it elsewhere) and a
   `askClaudeViaHq` also says whether the wait ran out (`timedOut`, true on a 504
   or an aborted wait) so the app can say which.
 
-`reviews`, `search` and `mail` share one caller, `callHq` in `src/hq.ts`.
-`notify`, `brain`, `ai` and `changelog` make their own `fetch`; their messages
-match in wording, but the code is separate (chapter 05).
+`notify`, `brain`, `reviews`, `search` and `mail` share one caller, `callHq` in
+`src/hq.ts`, and one config shape, `HubConfig`. `ai` and `changelog` make their
+own `fetch`; their messages match in wording, but the code is separate
+(chapter 05).
 
 ### What HQ does on its side (as the kit's comments and README state it)
 

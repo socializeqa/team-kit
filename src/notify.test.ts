@@ -4,6 +4,19 @@ import { HUB_URL, notify, SCOPE_KEY } from "./notify.js";
 afterEach(() => vi.unstubAllGlobals());
 
 describe("notify", () => {
+  it("answers ok: false, and never throws, when the event cannot be written as JSON", async () => {
+    const fetch = vi.fn();
+    vi.stubGlobal("fetch", fetch);
+    const circular: Record<string, unknown> = {};
+    circular.self = circular;
+    const result = await notify(
+      { key: "szn_abc" },
+      { key: "booking.new", title: "New booking", buttons: [{ label: "Confirm", action: "booking.confirm", payload: circular }] },
+    );
+    expect(result.ok).toBe(false);
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
   it("posts the event to HQ with the app's key and reads the answer", async () => {
     const fetch = vi.fn(async () => new Response(JSON.stringify({ ok: true, sent: 2, missing: [] }), { status: 200 }));
     vi.stubGlobal("fetch", fetch);

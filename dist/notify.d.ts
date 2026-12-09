@@ -18,7 +18,8 @@
  * ("I'll handle it") and can escalate when nobody presses in time.
  */
 import { type HubConfig } from "./hq.js";
-export type NotifyConfig = HubConfig;
+export interface NotifyConfig extends HubConfig {
+}
 /**
  * A button that asks the app to do something. HQ puts it on the message and,
  * when someone in the room presses it, posts the press to the app's

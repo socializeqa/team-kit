@@ -617,12 +617,12 @@ Every project keeps its release notes in a file that ships in the same commit
 as the work, and one command files them with HQ and guards the push:
 
 ```bash
-node node_modules/@socialize/team-kit/bin/team-changelog.mjs check --base origin/main
+node node_modules/@socialize/team-kit/bin/team-changelog.mjs check --base origin/main   # a feature branch; on a push to main, use the push's `before` commit
 node node_modules/@socialize/team-kit/bin/team-changelog.mjs feed   # after a deploy, with CHANGELOG_TOKEN
 ```
 
-`check` refuses a push that changes something a person sees with no new note
-(`[skip changelog]` in the commit message lets it through); `feed` posts the
+`check` refuses a push that changes something a person sees unless the notes file is among the changed files
+(`[skip changelog]` in the commit message lets it through); `feed` (a runner that reads a `.ts` notes file needs TypeScript installed) posts the
 notes HQ does not hold yet and never fails a deploy. The file and its export
 come from the project's `package.json`:
 `"teamChangelog": { "path": "src/lib/changelog.ts", "export": "CHANGELOG" }`.

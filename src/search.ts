@@ -13,7 +13,7 @@
 
 import { callHq, type HubConfig } from "./hq.js";
 
-export type SearchConfig = HubConfig;
+export interface SearchConfig extends HubConfig {}
 
 /** At most this many addresses in one ask: one opening in every language, twice over. */
 export const MAX_URLS = 12;

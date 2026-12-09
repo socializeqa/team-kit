@@ -17,12 +17,20 @@
  * card up to date (`follow: "update"` with `timeline_line`), can be claimed
  * ("I'll handle it") and can escalate when nobody presses in time.
  */
+import { errorText } from "./error-text.js";
 import { callHq } from "./hq.js";
 export const HUB_URL = "https://socialize.qa/api/notify";
 /** A branch key as HQ reads it: "al-sadd", "west-bay". */
 export const SCOPE_KEY = /^[a-z0-9-]{1,40}$/;
 export async function notify(config, event) {
-    const body = await callHq(config.url ?? HUB_URL, config.key, { method: "POST", body: JSON.stringify(event) }, config.timeoutMs ?? 8000);
+    let payload;
+    try {
+        payload = JSON.stringify(event);
+    }
+    catch (error) {
+        return { ok: false, error: errorText(error) };
+    }
+    const body = await callHq(config.url ?? HUB_URL, config.key, { method: "POST", body: payload }, config.timeoutMs ?? 8000);
     if (!body.ok)
         return { ok: false, error: body.error };
     return { ok: true, sent: body.sent ?? 0, missing: body.missing ?? [] };

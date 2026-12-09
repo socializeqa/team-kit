@@ -9,7 +9,8 @@
  * passed in; nothing here throws.
  */
 import { type HubConfig } from "./hq.js";
-export type MailConfig = HubConfig;
+export interface MailConfig extends HubConfig {
+}
 /** At most this many ids in one ask. */
 export declare const MAX_IDS = 100;
 /** Resend's events, as HQ keeps them, without the `email.` in front. */

@@ -10,7 +10,8 @@
  * cannot be read leaves the app on what it knew, and says so in `error`.
  */
 import { type HubConfig } from "./hq.js";
-export type BrainConfig = HubConfig;
+export interface BrainConfig extends HubConfig {
+}
 export interface BrainLine {
     kind: "rule" | "fact" | "voice" | "never" | "staff" | "answer";
     body: string;

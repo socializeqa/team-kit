@@ -18,9 +18,10 @@
  * ("I'll handle it") and can escalate when nobody presses in time.
  */
 
+import { errorText } from "./error-text.js";
 import { callHq, type HubConfig } from "./hq.js";
 
-export type NotifyConfig = HubConfig;
+export interface NotifyConfig extends HubConfig {}
 
 /**
  * A button that asks the app to do something. HQ puts it on the message and,
@@ -152,10 +153,16 @@ export const HUB_URL = "https://socialize.qa/api/notify";
 export const SCOPE_KEY = /^[a-z0-9-]{1,40}$/;
 
 export async function notify(config: NotifyConfig, event: NotifyEvent): Promise<NotifyResult> {
+  let payload: string;
+  try {
+    payload = JSON.stringify(event);
+  } catch (error) {
+    return { ok: false, error: errorText(error) };
+  }
   const body = await callHq<NotifyResult>(
     config.url ?? HUB_URL,
     config.key,
-    { method: "POST", body: JSON.stringify(event) },
+    { method: "POST", body: payload },
     config.timeoutMs ?? 8000,
   );
   if (!body.ok) return { ok: false, error: body.error };

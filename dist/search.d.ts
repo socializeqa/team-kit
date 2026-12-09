@@ -11,7 +11,8 @@
  * never a sweep of the site. Config is passed in; nothing here throws.
  */
 import { type HubConfig } from "./hq.js";
-export type SearchConfig = HubConfig;
+export interface SearchConfig extends HubConfig {
+}
 /** At most this many addresses in one ask: one opening in every language, twice over. */
 export declare const MAX_URLS = 12;
 export interface PingAsk {

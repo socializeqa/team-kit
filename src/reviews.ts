@@ -13,7 +13,7 @@
 
 import { callHq, type HubConfig } from "./hq.js";
 
-export type ReviewsConfig = HubConfig;
+export interface ReviewsConfig extends HubConfig {}
 
 export const REVIEW_STATUSES = ["new", "draft", "approved", "posted", "skipped", "answered"] as const;
 export type ReviewStatus = (typeof REVIEW_STATUSES)[number];

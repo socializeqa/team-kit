@@ -11,7 +11,8 @@
  * is passed in; nothing here throws.
  */
 import { type HubConfig } from "./hq.js";
-export type ReviewsConfig = HubConfig;
+export interface ReviewsConfig extends HubConfig {
+}
 export declare const REVIEW_STATUSES: readonly ["new", "draft", "approved", "posted", "skipped", "answered"];
 export type ReviewStatus = (typeof REVIEW_STATUSES)[number];
 /** How each standing reads to the people who answer reviews. */
